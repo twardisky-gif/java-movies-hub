@@ -21,6 +21,7 @@ public class MoviesServer {
         } catch (IOException e) {
             throw new UncheckedIOException("Не удалось создать сервер MovieHub на порту " + port, e);
         }
+        httpServer.createContext(MoviesHandler.MOVIES_PATH, new MoviesHandler(store));
     }
 
     public void start() {
