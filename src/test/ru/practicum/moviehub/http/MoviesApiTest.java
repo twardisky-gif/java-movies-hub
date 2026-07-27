@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MoviesApiTest {
@@ -30,6 +31,9 @@ public class MoviesApiTest {
     private static final String JSON_CONTENT_TYPE = "application/json; charset=UTF-8";
     private static final int MIN_YEAR = 1888;
     private static final int MAX_YEAR = Year.now().getValue() + 1;
+    private static final int MAX_TITLE_LENGTH = 100;
+    private static final int UNKNOWN_ID = 9999;
+    private static final int CONNECT_TIMEOUT_SECONDS = 2;
 
     private static final MoviesStore STORE = new MoviesStore();
     private static final Gson GSON = new Gson();
@@ -42,7 +46,7 @@ public class MoviesApiTest {
         server = new MoviesServer(STORE, PORT);
         server.start();
         client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(2))
+                .connectTimeout(Duration.ofSeconds(CONNECT_TIMEOUT_SECONDS))
                 .build();
     }
 
@@ -107,13 +111,14 @@ public class MoviesApiTest {
         assertEquals("Ошибка валидации", body.get("error").getAsString(), "Неверное описание ошибки");
 
         JsonArray details = body.getAsJsonArray("details");
-        assertTrue(details != null && details.size() > 0, "Ошибка валидации должна содержать details");
+        assertNotNull(details, "Ошибка валидации должна содержать details");
+        assertFalse(details.isEmpty(), "details не должен быть пустым");
         assertTrue(STORE.findAll().isEmpty(), "Невалидный фильм не должен сохраняться");
     }
 
     @Test
     void postMovies_whenTitleIsTooLong_returnsValidationError() throws Exception {
-        HttpResponse<String> response = postJson(MOVIES_URL, movieJson("A".repeat(101), 1999));
+        HttpResponse<String> response = postJson(MOVIES_URL, movieJson("A".repeat(MAX_TITLE_LENGTH + 1), 1999));
 
         assertEquals(422, response.statusCode(), "Название длиннее 100 символов должно давать 422");
         assertErrorBody(response);
@@ -122,7 +127,7 @@ public class MoviesApiTest {
 
     @Test
     void postMovies_whenTitleLengthIsAtLimit_createsMovie() throws Exception {
-        HttpResponse<String> response = postJson(MOVIES_URL, movieJson("A".repeat(100), 1999));
+        HttpResponse<String> response = postJson(MOVIES_URL, movieJson("A".repeat(MAX_TITLE_LENGTH), 1999));
 
         assertEquals(201, response.statusCode(), "Название ровно в 100 символов должно приниматься");
     }
@@ -185,7 +190,7 @@ public class MoviesApiTest {
 
     @Test
     void getMovieById_whenMovieIsNotFound_returnsNotFound() throws Exception {
-        HttpResponse<String> response = get(MOVIES_URL + "/100");
+        HttpResponse<String> response = get(MOVIES_URL + "/" + UNKNOWN_ID);
 
         assertEquals(404, response.statusCode(), "Несуществующий фильм должен давать 404");
         assertErrorBody(response);
@@ -212,7 +217,7 @@ public class MoviesApiTest {
 
     @Test
     void deleteMovie_whenMovieIsNotFound_returnsNotFound() throws Exception {
-        HttpResponse<String> response = delete(MOVIES_URL + "/100");
+        HttpResponse<String> response = delete(MOVIES_URL + "/" + UNKNOWN_ID);
 
         assertEquals(404, response.statusCode(), "Удаление несуществующего фильма должно давать 404");
         assertErrorBody(response);
