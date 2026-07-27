@@ -11,11 +11,9 @@ public class MoviesServer {
     private static final int BACKLOG = 0;
     private static final int STOP_DELAY_SECONDS = 0;
 
-    private final MoviesStore store;
     private final HttpServer httpServer;
 
     public MoviesServer(MoviesStore store, int port) {
-        this.store = store;
         try {
             this.httpServer = HttpServer.create(new InetSocketAddress(port), BACKLOG);
         } catch (IOException e) {
@@ -30,9 +28,5 @@ public class MoviesServer {
 
     public void stop() {
         httpServer.stop(STOP_DELAY_SECONDS);
-    }
-
-    public MoviesStore getStore() {
-        return store;
     }
 }

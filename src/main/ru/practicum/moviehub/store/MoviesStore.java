@@ -10,8 +10,10 @@ import java.util.Map;
 import java.util.Optional;
 
 public class MoviesStore {
+    private static final int FIRST_ID = 1;
+
     private final Map<Integer, Movie> movies = new HashMap<>();
-    private int nextId = 1;
+    private int nextId = FIRST_ID;
 
     public synchronized Movie add(Movie movie) {
         movie.setId(nextId++);
@@ -41,6 +43,6 @@ public class MoviesStore {
 
     public synchronized void clear() {
         movies.clear();
-        nextId = 1;
+        nextId = FIRST_ID;
     }
 }
