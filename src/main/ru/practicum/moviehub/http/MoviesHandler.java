@@ -9,7 +9,6 @@ import ru.practicum.moviehub.store.MoviesStore;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -139,7 +138,7 @@ public class MoviesHandler extends BaseHttpHandler {
     }
 
     private Optional<Movie> readMovie(HttpExchange exchange) throws IOException {
-        String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        String body = new String(exchange.getRequestBody().readAllBytes(), CHARSET);
         try {
             return Optional.ofNullable(gson.fromJson(body, Movie.class));
         } catch (JsonSyntaxException e) {
@@ -164,7 +163,7 @@ public class MoviesHandler extends BaseHttpHandler {
         return Arrays.stream(query.split("&"))
                 .filter(parameter -> parameter.equals(name) || parameter.startsWith(prefix))
                 .map(parameter -> parameter.startsWith(prefix) ? parameter.substring(prefix.length()) : "")
-                .map(value -> URLDecoder.decode(value, StandardCharsets.UTF_8))
+                .map(value -> URLDecoder.decode(value, CHARSET))
                 .findFirst()
                 .orElse(null);
     }

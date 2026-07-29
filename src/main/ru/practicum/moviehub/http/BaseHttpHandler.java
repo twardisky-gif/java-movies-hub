@@ -7,14 +7,16 @@ import com.sun.net.httpserver.HttpHandler;
 import ru.practicum.moviehub.api.ErrorResponse;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public abstract class BaseHttpHandler implements HttpHandler {
+    protected static final Charset CHARSET = StandardCharsets.UTF_8;
     protected static final String CONTENT_TYPE_HEADER = "Content-Type";
 
     private static final String ALLOW_HEADER = "Allow";
-    private static final String JSON_CONTENT_TYPE = "application/json; charset=UTF-8";
+    private static final String JSON_CONTENT_TYPE = "application/json; charset=" + CHARSET.name();
     private static final String VALIDATION_ERROR = "Ошибка валидации";
     private static final int NO_BODY = -1;
 
@@ -23,7 +25,7 @@ public abstract class BaseHttpHandler implements HttpHandler {
             .create();
 
     protected void sendJson(HttpExchange exchange, int statusCode, Object body) throws IOException {
-        byte[] payload = gson.toJson(body).getBytes(StandardCharsets.UTF_8);
+        byte[] payload = gson.toJson(body).getBytes(CHARSET);
         exchange.getResponseHeaders().add(CONTENT_TYPE_HEADER, JSON_CONTENT_TYPE);
         exchange.sendResponseHeaders(statusCode, payload.length);
         exchange.getResponseBody().write(payload);

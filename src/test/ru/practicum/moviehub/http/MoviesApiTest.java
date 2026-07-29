@@ -15,6 +15,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Year;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class MoviesApiTest {
+    private static final Charset CHARSET = StandardCharsets.UTF_8;
     private static final int PORT = 8080;
     private static final String MOVIES_URL = "http://localhost:" + PORT + "/movies";
     private static final String JSON_CONTENT_TYPE = "application/json; charset=UTF-8";
@@ -304,7 +306,7 @@ public class MoviesApiTest {
 
     private static HttpResponse<String> send(HttpRequest request) throws Exception {
         HttpResponse.BodyHandler<String> responseBodyHandler =
-                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8);
+                HttpResponse.BodyHandlers.ofString(CHARSET);
         return client.send(request, responseBodyHandler);
     }
 
@@ -319,7 +321,7 @@ public class MoviesApiTest {
         return send(HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("Content-Type", contentType)
-                .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
+                .POST(HttpRequest.BodyPublishers.ofString(body, CHARSET))
                 .build());
     }
 
